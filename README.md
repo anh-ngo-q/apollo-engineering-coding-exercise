@@ -19,8 +19,8 @@ A RESTful CRUD API for managing vehicle records, built with FastAPI and SQLAlche
 ### Installation
 ```bash
 # Clone the repository
-git clone <your-repo-url>
-cd <repo-name>
+git clone https://github.com/anh-ngo-q/apollo-engineering-coding-exercise.git
+cd apollo-engineering-coding-exercise
 
 # Create virtual environment
 python3.12 -m venv venv
