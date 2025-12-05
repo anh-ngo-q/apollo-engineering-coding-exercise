@@ -53,8 +53,23 @@ def sample_vehicle():
         "fuel_type": "Gasoline"
     }
 
+# Error handling
 
-# --- GET /vehicle ---
+def test_invalid_json_returns_400(client):
+    response = client.post(
+        "/vehicle",
+        content="not valid json",
+        headers={"Content-Type": "application/json"}
+    )
+    assert response.status_code == 400
+
+
+def test_valid_json_invalid_data_returns_422(client, sample_vehicle):
+    sample_vehicle["horse_power"] = "not a number"
+    response = client.post("/vehicle", json=sample_vehicle)
+    assert response.status_code == 422
+
+# GET /vehicle
 
 def test_get_empty_list(client):
     response = client.get("/vehicle")
@@ -69,7 +84,7 @@ def test_get_all_vehicles(client, sample_vehicle):
     assert len(response.json()) == 1
 
 
-# --- POST /vehicle ---
+# POST /vehicle
 
 def test_create_vehicle(client, sample_vehicle):
     response = client.post("/vehicle", json=sample_vehicle)
@@ -102,7 +117,7 @@ def test_create_invalid_horse_power(client, sample_vehicle):
     assert response.status_code == 422
 
 
-# --- GET /vehicle/{vin} ---
+# GET /vehicle/{vin}
 
 def test_get_vehicle(client, sample_vehicle):
     client.post("/vehicle", json=sample_vehicle)
@@ -122,7 +137,7 @@ def test_get_vehicle_not_found(client):
     assert response.status_code == 404
 
 
-# --- PUT /vehicle/{vin} ---
+# PUT /vehicle/{vin}
 
 def test_update_vehicle(client, sample_vehicle):
     client.post("/vehicle", json=sample_vehicle)
@@ -154,7 +169,7 @@ def test_update_vehicle_not_found(client):
     assert response.status_code == 404
 
 
-# --- DELETE /vehicle/{vin} ---
+# DELETE /vehicle/{vin}
 
 def test_delete_vehicle(client, sample_vehicle):
     client.post("/vehicle", json=sample_vehicle)

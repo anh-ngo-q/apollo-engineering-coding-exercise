@@ -8,6 +8,10 @@ from .database import engine, get_db, Base
 from .models import Vehicle
 from .schemas import VehicleCreate, VehicleUpdate, VehicleResponse
 
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.exceptions import RequestValidationError
+import json
+
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Vehicle API", version="1.0.0")
@@ -15,6 +19,15 @@ app = FastAPI(title="Vehicle API", version="1.0.0")
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    # check if it's a JSON decode error (should be 400, not 422)
+    for error in exc.errors():
+        if error["type"] == "json_invalid":
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={"detail": "Invalid JSON format"}
+            )
+    
+    # otherwise it's a validation error (422)
     errors = []
     for error in exc.errors():
         errors.append({
@@ -26,7 +39,6 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         content={"detail": "Validation error", "errors": errors}
     )
-
 
 def get_vehicle_or_404(db: Session, vin: str) -> Vehicle:
     normalized_vin = vin.strip().upper()
